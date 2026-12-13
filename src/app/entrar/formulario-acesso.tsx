@@ -24,6 +24,7 @@ export function FormularioAcesso() {
   const [etapa, setEtapa] = useState<Etapa>("email");
   const [email, setEmail] = useState("");
   const [codigo, setCodigo] = useState("");
+  const [mostrarCodigo, setMostrarCodigo] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const searchParams = useSearchParams();
   const [erro, setErro] = useState<string | null>(() =>
@@ -78,41 +79,53 @@ export function FormularioAcesso() {
         <div className="cartao">
           <p className="font-semibold">Confira seu e-mail</p>
           <p className="mt-1 text-neutral-300">
-            Enviamos um link de acesso para <strong>{email}</strong>. Toque no
-            link, ou digite aqui o código que veio no mesmo e-mail.
+            Enviamos um link de acesso para <strong>{email}</strong>. Abra o
+            e-mail neste aparelho e toque no link para entrar.
           </p>
           <p className="mt-3 text-sm text-neutral-400">
-            Instalou o app no iPhone? Use o código: o link abre no Safari, fora
-            do app.
+            Não chegou? Olhe a caixa de spam ou aguarde um minuto.
           </p>
         </div>
-        <label className="flex flex-col gap-2">
-          <span className="text-sm font-semibold">Código de acesso</span>
-          <input
-            className="campo text-center text-2xl tracking-[0.4em]"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            pattern="[0-9]{6,10}"
-            maxLength={10}
-            required
-            value={codigo}
-            onChange={(e) => setCodigo(e.target.value.replace(/\D/g, ""))}
-          />
-        </label>
-        {erro && (
-          <p role="alert" className="text-sm text-[#f4c0af]">
-            {erro}
-          </p>
+        {!mostrarCodigo ? (
+          <button
+            type="button"
+            className="min-h-11 text-sm text-neutral-300 underline"
+            onClick={() => setMostrarCodigo(true)}
+          >
+            O e-mail trouxe um código? Digite aqui
+          </button>
+        ) : (
+          <>
+            <label className="flex flex-col gap-2">
+              <span className="text-sm font-semibold">Código de acesso</span>
+              <input
+                className="campo text-center text-2xl tracking-[0.4em]"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="[0-9]{6,10}"
+                maxLength={10}
+                required
+                value={codigo}
+                onChange={(e) => setCodigo(e.target.value.replace(/\D/g, ""))}
+              />
+            </label>
+            {erro && (
+              <p role="alert" className="text-sm text-[#f4c0af]">
+                {erro}
+              </p>
+            )}
+            <button type="submit" className="botao-primario" disabled={enviando}>
+              {enviando ? "Entrando…" : "Entrar com o código"}
+            </button>
+          </>
         )}
-        <button type="submit" className="botao-primario" disabled={enviando}>
-          {enviando ? "Entrando…" : "Entrar"}
-        </button>
         <button
           type="button"
           className="min-h-11 text-sm text-neutral-300 underline"
           onClick={() => {
             setEtapa("email");
             setCodigo("");
+            setMostrarCodigo(false);
             setErro(null);
           }}
         >

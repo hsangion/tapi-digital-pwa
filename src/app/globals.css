@@ -1,26 +1,112 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Identidade visual da Academia Movimento e Saúde Integrada */
+@theme {
+  --color-preto: #000000;
+  --color-grafite: #2f2e2e;
+  --color-dourado: #9f752d;
+  --color-dourado-escuro: #7e5b22; /* texto pequeno dourado sobre fundo claro */
+  --color-cinza: #605e5e;
+  --color-branco: #ffffff;
+
+  /* Pilares do Método T.A.P.I. (proposta a validar com o Michel) */
+  --color-corpo: #9f752d;
+  --color-mente: #3e6e7e;
+  --color-emocoes: #b8664a;
+  --color-proposito: #6e7d3c;
+
+  --font-sans: var(--font-open-sans), system-ui, sans-serif;
+  --font-titulo: var(--font-barlow), var(--font-open-sans), sans-serif;
+
+  --radius-botao: 8px;
+  --radius-cartao: 12px;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  font-size: 16px;
+}
+
+/* Telas de treino e abertura: modo escuro */
+.tema-escuro {
+  background: var(--color-preto);
+  color: var(--color-branco);
+}
+
+/* Telas de leitura e escrita: modo claro */
+.tema-claro {
+  background: #f6f5f3;
+  color: #1c1b1b;
+}
+
+@layer components {
+  .titulo-tela {
+    font-family: var(--font-titulo);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--color-dourado);
+  }
+
+  .botao-primario {
+    display: inline-flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-botao);
+    background: var(--color-dourado);
+    padding: 0 1.5rem;
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--color-branco);
+    transition: background 0.15s;
+  }
+  .botao-primario:hover {
+    background: var(--color-dourado-escuro);
+  }
+  .botao-primario:disabled {
+    opacity: 0.6;
+  }
+
+  .botao-secundario {
+    display: inline-flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-botao);
+    border: 2px solid var(--color-dourado);
+    padding: 0 1.5rem;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--color-dourado);
+  }
+
+  .cartao {
+    border-radius: var(--radius-cartao);
+    background: var(--color-grafite);
+    padding: 1.25rem;
+  }
+  .tema-claro .cartao {
+    background: var(--color-branco);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+  }
+
+  .campo {
+    min-height: 48px;
+    width: 100%;
+    border-radius: var(--radius-botao);
+    border: 1px solid var(--color-cinza);
+    background: #141414;
+    padding: 0 1rem;
+    font-size: 16px;
+    color: var(--color-branco);
+  }
+  .campo:focus {
+    outline: 2px solid var(--color-dourado);
+    outline-offset: 1px;
+  }
 }

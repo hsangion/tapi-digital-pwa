@@ -3,7 +3,15 @@ import { NextResponse, type NextRequest } from "next/server";
 import { supabaseKey, supabaseUrl } from "./env";
 
 /** Rotas que só abrem com o aluno ou treinador logado. */
-const ROTAS_PROTEGIDAS = ["/hoje", "/treino", "/diario", "/evolucao", "/perfil"];
+const ROTAS_PROTEGIDAS = [
+  "/hoje",
+  "/treino",
+  "/diario",
+  "/evolucao",
+  "/perfil",
+  "/boas-vindas",
+  "/diagnostico",
+];
 
 /**
  * Renova a sessão do Supabase a cada navegação e redireciona quem não está

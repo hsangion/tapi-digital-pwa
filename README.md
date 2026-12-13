@@ -45,12 +45,15 @@ Stack: Next.js 16 (App Router, React, TypeScript, Tailwind CSS 4) + Supabase
   abre no Safari, fora do app, e o aluno entra digitando o código.
 
 ```html
-<h2>Seu acesso ao Método T.A.P.I.</h2>
+<h2>Seu acesso à MS Digital</h2>
 <p>Toque no botão para entrar:</p>
 <p><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/hoje">Entrar no app</a></p>
 <p>Ou digite este código no app: <strong>{{ .Token }}</strong></p>
 <p>Se você não pediu este acesso, ignore este e-mail.</p>
 ```
+
+Assunto sugerido: **Seu acesso à MS Digital**. Em **SMTP Settings**, use
+**MS Digital** como *Sender name*.
 
 - **Cadastrar o Herbert e o Michel:** em **Authentication > Users > Add user >
   Send invitation**, ou crie o usuário e depois, no **Table Editor > perfil**,

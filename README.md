@@ -74,8 +74,8 @@ Stack: Next.js 16 (App Router, React, TypeScript, Tailwind CSS 4) + Supabase
 
 ## Pendências desta fundação
 
-- Logo oficial: os ícones em `public/icons` são um monograma "MS" provisório.
-  Quando chegar o arquivo do logo, troque o SVG em `scripts/gerar-icones.mjs`
-  e em `src/components/logo.tsx` e rode `node scripts/gerar-icones.mjs`.
+- Logo oficial em `public/brand/` (PNG de 388 px). Para ícones mais nítidos,
+  trocar por uma versão em alta resolução ou vetorial e rodar
+  `node scripts/gerar-icones.mjs`.
 - Cores dos pilares a validar com o Michel (`src/app/globals.css`).
 - Domínio do T.A.P.I. a registrar.

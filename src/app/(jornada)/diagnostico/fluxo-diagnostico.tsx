@@ -182,7 +182,7 @@ export function FluxoDiagnostico({
         <ResultadoVitalidade notas={notas as number[]} />
 
         <h2 className="mt-8 font-titulo text-xl font-bold uppercase">Reflexão final</h2>
-        <p className="text-neutral-700">Opcional. Seu treinador vai ler junto com o resultado.</p>
+        <p className="text-neutral-700">Opcional. Seu professor vai ler junto com o resultado.</p>
         {REFLEXOES.map((pergunta, i) => (
           <label key={pergunta} className="mt-4 block">
             <span className="font-semibold">&ldquo;{pergunta}&rdquo;</span>
@@ -277,7 +277,7 @@ export function FluxoDiagnostico({
         </div>
         <p className="mt-5 leading-relaxed">
           Quais áreas estão fortes? Quais precisam de atenção? Hoje, o pilar com a menor nota é{" "}
-          <strong>{atencao.join(" e ")}</strong>. Na etapa de Direção, você e seu treinador escolhem uma
+          <strong>{atencao.join(" e ")}</strong>. Na etapa de Direção, você e seu professor escolhem uma
           prioridade por vez.
         </p>
         <p className="mt-3 text-neutral-700">{RODA_OBSERVACAO}</p>
@@ -292,19 +292,19 @@ export function FluxoDiagnostico({
     <main className="flex flex-1 flex-col">
       <h1 className="titulo-tela text-3xl">Diagnóstico concluído</h1>
       <p className="mt-3 text-lg leading-relaxed">
-        Você deu o primeiro passo do Protocolo 4D. Seu treinador vai ler os seus resultados e combinar com
+        Você deu o primeiro passo do Protocolo 4D. Seu professor vai ler os seus resultados e combinar com
         você a Direção das próximas semanas.
       </p>
       <div className="cartao mt-5">
         <p className="font-titulo text-xl font-bold uppercase">Seu arquétipo</p>
         <p className="mt-2 text-neutral-700">
-          Em breve. A identificação do seu perfil predominante será feita junto com o seu treinador.
+          Em breve. A identificação do seu perfil predominante será feita junto com o seu professor.
         </p>
       </div>
       {riscoSaude && (
         <div className="cartao mt-3">
           <p className="text-neutral-700">
-            Lembrete: os treinos ficam aguardando a liberação do seu treinador, depois da avaliação médica.
+            Lembrete: os treinos ficam aguardando a liberação do seu professor, depois da avaliação médica.
           </p>
         </div>
       )}

@@ -7,7 +7,7 @@ import { Logo } from "@/components/logo";
 import { PERGUNTAS_SAUDE, PILARES } from "@/lib/diagnostico";
 import { aceitarTermos, salvarQuestionarioSaude } from "../actions";
 
-const ETAPAS = ["metodo", "jornada", "treinador", "instalar", "termos", "saude"] as const;
+const ETAPAS = ["metodo", "jornada", "professor", "instalar", "termos", "saude"] as const;
 type Etapa = (typeof ETAPAS)[number] | "risco";
 
 export function FluxoBoasVindas({ nome, inicio }: { nome: string | null; inicio: Etapa }) {
@@ -33,8 +33,8 @@ export function FluxoBoasVindas({ nome, inicio }: { nome: string | null; inicio:
           </div>
           <h1 className="titulo-tela mt-6 text-3xl">{nome ? `Boas-vindas, ${nome}!` : "Boas-vindas!"}</h1>
           <p className="mt-3 text-lg leading-relaxed">
-            O Método T.A.P.I., Treinamento de Alta Performance Integral, cuida de você por inteiro, em
-            quatro pilares que se influenciam:
+            Na MS Digital, sua jornada segue o Método T.A.P.I., Treinamento de Alta Performance Integral,
+            criado por Michel Sangion. Ele cuida de você por inteiro, em quatro pilares que se influenciam:
           </p>
           <ul className="mt-5 flex flex-col gap-3">
             {PILARES.map((p) => (
@@ -79,11 +79,11 @@ export function FluxoBoasVindas({ nome, inicio }: { nome: string | null; inicio:
         </>
       )}
 
-      {etapa === "treinador" && (
+      {etapa === "professor" && (
         <>
           <h1 className="titulo-tela text-3xl">Você não está sozinho</h1>
           <p className="mt-3 text-lg leading-relaxed">
-            Um treinador da Academia Movimento e Saúde Integrada acompanha você durante toda a jornada.
+            Um professor acompanha você durante toda a jornada, seja on-line, presencial ou dos dois jeitos.
           </p>
           <ul className="mt-5 flex flex-col gap-3">
             {[
@@ -96,7 +96,7 @@ export function FluxoBoasVindas({ nome, inicio }: { nome: string | null; inicio:
             ))}
           </ul>
           <p className="mt-5 text-neutral-700">
-            O que você registra no Diário é visto apenas por você e pelo seu treinador.
+            O que você registra no Diário é visto apenas por você e pelo seu professor.
           </p>
           <Acoes onVoltar={anterior} onAvancar={proxima} />
         </>
@@ -121,8 +121,8 @@ export function FluxoBoasVindas({ nome, inicio }: { nome: string | null; inicio:
             Isso é um cuidado com você, não um impedimento para a jornada.
           </p>
           <div className="cartao mt-5 flex flex-col gap-2">
-            <p>Os treinos ficam aguardando a liberação do seu treinador.</p>
-            <p>Seu treinador será avisado e vai conversar com você sobre os próximos passos.</p>
+            <p>Os treinos ficam aguardando a liberação do seu professor.</p>
+            <p>Seu professor será avisado e vai conversar com você sobre os próximos passos.</p>
             <p>Enquanto isso, você pode seguir com o diagnóstico e as práticas dos outros pilares.</p>
           </div>
           <Acoes onAvancar={() => router.push("/diagnostico")} rotuloAvancar="Seguir para o diagnóstico" />
@@ -256,7 +256,7 @@ function Termos({ onVoltar, onAvancar }: { onVoltar: () => void; onAvancar: () =
       <h1 className="titulo-tela text-3xl">Seus dados e seus cuidados</h1>
       <div className="cartao mt-4 flex flex-col gap-3 leading-relaxed">
         <p>
-          <strong>O Método T.A.P.I. não substitui atendimento médico ou psicológico.</strong> Se você tem
+          <strong>A MS Digital e o Método T.A.P.I. não substituem atendimento médico ou psicológico.</strong> Se você tem
           alguma condição de saúde ou está passando por um momento difícil, procure também um profissional
           de saúde.
         </p>
@@ -266,9 +266,10 @@ function Termos({ onVoltar, onAvancar }: { onVoltar: () => void; onAvancar: () =
           com o seu consentimento.
         </p>
         <p>
-          Esses dados servem apenas para acompanhar a sua jornada. Eles são vistos somente por você e pela
-          equipe de treinadores da Academia Movimento e Saúde Integrada, e não são vendidos nem
-          compartilhados com terceiros. Você pode pedir uma cópia ou a exclusão dos seus dados a qualquer
+          Esses dados servem apenas para acompanhar a sua jornada. Eles são vistos somente por você, pelo
+          professor que acompanha você na plataforma e pela equipe responsável pela MS Digital (Movimento e
+          Saúde Integrada). Seu professor pode ser da academia ou um professor parceiro que aplica o Método
+          T.A.P.I. Seus dados não são vendidos nem compartilhados com terceiros. Você pode pedir uma cópia ou a exclusão dos seus dados a qualquer
           momento.
         </p>
       </div>
@@ -280,7 +281,7 @@ function Termos({ onVoltar, onAvancar }: { onVoltar: () => void; onAvancar: () =
           onChange={(e) => setAceitaTermos(e.target.checked)}
           className="mt-1 size-6 shrink-0 accent-dourado"
         />
-        <span>Li e aceito os termos de uso e a política de privacidade do Método T.A.P.I.</span>
+        <span>Li e aceito os termos de uso e a política de privacidade da MS Digital.</span>
       </label>
       <label className="mt-3 flex min-h-11 items-start gap-3">
         <input
@@ -378,7 +379,7 @@ function QuestionarioSaude({
 
       {algumSim && (
         <label className="mt-5 block">
-          <span className="font-semibold">Quer contar mais ao seu treinador? (opcional)</span>
+          <span className="font-semibold">Quer contar mais ao seu professor? (opcional)</span>
           <textarea
             value={observacao}
             onChange={(e) => setObservacao(e.target.value)}

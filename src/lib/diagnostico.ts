@@ -5,7 +5,7 @@
  */
 
 /** Versão do texto de termos e consentimento. Mude quando o texto mudar: o aluno aceita de novo. */
-export const VERSAO_TERMOS = "2026-12-rascunho-1";
+export const VERSAO_TERMOS = "2026-12-rascunho-2";
 
 export const PILARES = [
   {

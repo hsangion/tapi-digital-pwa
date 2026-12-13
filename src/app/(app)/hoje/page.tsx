@@ -82,7 +82,7 @@ async function Jornada() {
       {estado.saude?.risco && !estado.saude.liberado && (
         <div className="cartao mt-6 border-l-4 border-emocoes">
           <p>
-            Seus treinos aguardam a liberação do seu treinador, depois da avaliação médica. As práticas dos
+            Seus treinos aguardam a liberação do seu professor, depois da avaliação médica. As práticas dos
             outros pilares seguem normalmente.
           </p>
         </div>

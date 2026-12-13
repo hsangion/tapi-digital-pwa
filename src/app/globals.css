@@ -85,6 +85,14 @@ body {
     color: var(--color-dourado);
   }
 
+  /* Dourado para texto: claro no modo escuro, mais escuro (contraste AA) no modo claro. */
+  .texto-dourado {
+    color: var(--color-dourado);
+  }
+  .tema-claro .texto-dourado {
+    color: var(--color-dourado-escuro);
+  }
+
   .cartao {
     border-radius: var(--radius-cartao);
     background: var(--color-grafite);

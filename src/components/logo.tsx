@@ -27,3 +27,23 @@ export function LogoCompleto({ largura = 260 }: { largura?: number }) {
     />
   );
 }
+
+/**
+ * Marca "MS Digital": o símbolo MS no lugar das letras, seguido de "Digital".
+ * Usar em títulos e banners onde aparece o nome da plataforma.
+ */
+export function MarcaMSDigital({ altura = 56, comoTitulo = false }: { altura?: number; comoTitulo?: boolean }) {
+  const Tag = comoTitulo ? "h1" : "span";
+  return (
+    <Tag className="inline-flex items-center gap-[0.18em] leading-none" style={{ fontSize: altura * 0.72 }}>
+      <Image
+        src={simbolo}
+        alt="MS"
+        width={Math.round(altura * (simbolo.width / simbolo.height))}
+        height={altura}
+        priority
+      />
+      <span className="titulo-tela">Digital</span>
+    </Tag>
+  );
+}

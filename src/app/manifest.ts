@@ -3,10 +3,10 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "Método T.A.P.I. · Movimento e Saúde Integrada",
-    short_name: "T.A.P.I.",
+    name: "MS Digital · Movimento e Saúde Integrada",
+    short_name: "MS Digital",
     description:
-      "Sua jornada de 90 dias pelo Método T.A.P.I.: corpo, mente, emoções e propósito.",
+      "Acompanhamento digital da Movimento e Saúde Integrada: corpo, mente, emoções e propósito, com o Método T.A.P.I.",
     lang: "pt-BR",
     start_url: "/hoje",
     scope: "/",

@@ -13,7 +13,7 @@ export default function Entrar() {
         <Logo tamanho={72} />
         <h1 className="titulo-tela mt-6 text-3xl">Entrar</h1>
         <p className="mt-2 text-neutral-300">
-          Use o e-mail da sua compra. Você não precisa criar senha.
+          Use o e-mail da sua compra ou o que você passou ao seu professor. Você não precisa criar senha.
         </p>
       </div>
       <Suspense fallback={<div className="h-40" />}>

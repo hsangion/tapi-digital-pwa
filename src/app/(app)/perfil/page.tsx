@@ -1,9 +1,11 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { getUsuarioAtual } from "@/lib/auth";
+import { getMeuProfessor, MODALIDADES } from "@/lib/turmas";
 
 export const metadata = { title: "Perfil" };
 
-const PAPEIS = { aluno: "Aluno", treinador: "Treinador", admin: "Administrador" };
+const PAPEIS = { aluno: "Aluno", professor: "Professor", admin: "Administrador" };
 
 /** A11 · Perfil (versão da fundação). */
 export default function Perfil() {
@@ -24,7 +26,9 @@ export default function Perfil() {
 
 async function DadosPerfil() {
   const usuario = await getUsuarioAtual();
+  const meuProfessor = usuario.papel === "aluno" ? await getMeuProfessor() : null;
   return (
+    <>
     <dl className="cartao mt-6 flex flex-col gap-3">
       <div>
         <dt className="text-sm text-neutral-400">Nome</dt>
@@ -38,6 +42,26 @@ async function DadosPerfil() {
         <dt className="text-sm text-neutral-400">Perfil</dt>
         <dd>{PAPEIS[usuario.papel]}</dd>
       </div>
+      {meuProfessor && (
+        <>
+          <div>
+            <dt className="text-sm text-neutral-400">Seu professor</dt>
+            <dd>{meuProfessor.professorNome ?? "A definir"}</dd>
+          </div>
+          <div>
+            <dt className="text-sm text-neutral-400">Turma</dt>
+            <dd>
+              {meuProfessor.turmaNome} · {MODALIDADES[meuProfessor.modalidade]}
+            </dd>
+          </div>
+        </>
+      )}
     </dl>
+    {usuario.papel !== "aluno" && (
+      <Link href="/turmas" className="botao-secundario mt-6 w-full">
+        Ver turmas e alunos
+      </Link>
+    )}
+    </>
   );
 }

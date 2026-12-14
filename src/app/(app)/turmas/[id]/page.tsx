@@ -2,8 +2,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { getUsuarioAtual } from "@/lib/auth";
-import { getTurma, MODALIDADES, type AlunoDaTurma } from "@/lib/turmas";
-import { AjustesMatricula, BotaoLiberarTreino, FormularioMatricula } from "../formularios";
+import { getTurma, listarProfessores, MODALIDADES, type AlunoDaTurma } from "@/lib/turmas";
+import { AjustesMatricula, AjustesTurma, BotaoLiberarTreino, FormularioMatricula } from "../formularios";
 
 export const metadata = { title: "Turma" };
 
@@ -32,7 +32,8 @@ async function Conteudo({ params }: { params: Promise<{ id: string }> }) {
   if (usuario.papel === "aluno") redirect("/hoje");
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  const turma = await getTurma(id);
+  const admin = usuario.papel === "admin";
+  const [turma, professores] = await Promise.all([getTurma(id), admin ? listarProfessores() : null]);
   if (!turma) notFound();
 
   const atuais = turma.alunos.filter((a) => a.status !== "encerrada");
@@ -44,6 +45,7 @@ async function Conteudo({ params }: { params: Promise<{ id: string }> }) {
       <p className="mt-2 text-neutral-300">
         {MODALIDADES[turma.modalidade]}
         {turma.professorNome ? ` · professor ${turma.professorNome}` : ""}
+        {turma.ativa ? "" : " · arquivada"}
       </p>
 
       <h2 className="mt-8 font-titulo text-lg font-semibold tracking-wide uppercase">
@@ -63,6 +65,15 @@ async function Conteudo({ params }: { params: Promise<{ id: string }> }) {
 
       <h2 className="mt-8 font-titulo text-lg font-semibold tracking-wide uppercase">Matricular aluno</h2>
       <FormularioMatricula turmaId={turma.id} modalidadeTurma={turma.modalidade} />
+
+      <h2 className="mt-8 font-titulo text-lg font-semibold tracking-wide uppercase">Turma</h2>
+      <AjustesTurma
+        key={`${turma.professorId}-${turma.ativa}`}
+        turmaId={turma.id}
+        ativa={turma.ativa}
+        professorId={turma.professorId}
+        professores={professores}
+      />
 
       {encerrados.length > 0 && (
         <details className="mt-8">

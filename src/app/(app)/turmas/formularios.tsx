@@ -2,7 +2,7 @@
 
 import { useActionState, useState, useTransition } from "react";
 import { MODALIDADES, STATUS_MATRICULA, type Modalidade, type StatusMatricula } from "@/lib/rotulos-turma";
-import { alterarMatricula, criarTurma, liberarTreino, matricularAluno, type EstadoFormulario } from "./actions";
+import { alterarMatricula, alterarTurma, criarTurma, liberarTreino, matricularAluno, type EstadoFormulario } from "./actions";
 
 const INICIAL: EstadoFormulario = { ok: false, mensagem: null };
 
@@ -185,5 +185,66 @@ export function BotaoLiberarTreino({ questionarioId }: { questionarioId: number 
         </p>
       )}
     </>
+  );
+}
+
+/** Professor responsável (só admin escolhe) e arquivar ou reativar a turma. */
+export function AjustesTurma({
+  turmaId,
+  ativa,
+  professorId,
+  professores,
+}: {
+  turmaId: string;
+  ativa: boolean;
+  professorId: string;
+  professores: { id: string; nome: string }[] | null;
+}) {
+  const [salvando, iniciar] = useTransition();
+  const [erro, setErro] = useState<string | null>(null);
+  const [professor, setProfessor] = useState(professorId);
+
+  function salvar(mudanca: { ativa?: boolean; professorId?: string }) {
+    setErro(null);
+    iniciar(async () => {
+      const r = await alterarTurma({ turmaId, ...mudanca });
+      if (!r.ok) {
+        setProfessor(professorId);
+        setErro(r.erro ?? "Não foi possível salvar.");
+      }
+    });
+  }
+
+  return (
+    <div className="cartao mt-3 flex flex-col gap-4">
+      {professores && (
+        <label className="flex flex-col gap-2">
+          <span className="text-sm font-semibold">Professor responsável</span>
+          <select
+            className="campo"
+            value={professor}
+            disabled={salvando}
+            onChange={(e) => {
+              setProfessor(e.target.value);
+              salvar({ professorId: e.target.value });
+            }}
+          >
+            {professores.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.nome}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      <button type="button" className="botao-secundario" disabled={salvando} onClick={() => salvar({ ativa: !ativa })}>
+        {ativa ? "Arquivar turma" : "Reativar turma"}
+      </button>
+      {erro && (
+        <p role="alert" className="text-sm text-[#f4c0af]">
+          {erro}
+        </p>
+      )}
+    </div>
   );
 }

@@ -30,6 +30,11 @@ async function ListaTurmas() {
       <p className="mt-2 text-neutral-300">
         {admin ? "Como administrador, você vê as turmas de todos os professores." : "Você vê só as suas turmas e os seus alunos."}
       </p>
+      {admin && (
+        <Link href="/pessoas" className="botao-secundario mt-4 w-full">
+          Cadastrar pessoas e trocar papéis
+        </Link>
+      )}
 
       {turmas.length === 0 ? (
         <div className="cartao mt-6">

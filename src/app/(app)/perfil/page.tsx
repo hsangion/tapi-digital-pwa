@@ -62,6 +62,11 @@ async function DadosPerfil() {
         Ver turmas e alunos
       </Link>
     )}
+    {usuario.papel === "admin" && (
+      <Link href="/pessoas" className="botao-secundario mt-3 w-full">
+        Cadastrar pessoas e trocar papéis
+      </Link>
+    )}
     </>
   );
 }

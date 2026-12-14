@@ -8,7 +8,7 @@ type Etapa = "email" | "codigo";
 
 function mensagemDeErro(mensagem: string) {
   if (/signups? not allowed|user not found/i.test(mensagem)) {
-    return "Este e-mail ainda não tem acesso ao Método T.A.P.I. Confira se é o mesmo e-mail da compra.";
+    return "Este e-mail ainda não tem acesso à MS Digital. Confira se é o mesmo e-mail da compra ou fale com seu professor.";
   }
   if (/rate limit|security purposes/i.test(mensagem)) {
     return "Você pediu vários acessos seguidos. Aguarde um minuto e tente de novo.";
@@ -159,7 +159,7 @@ export function FormularioAcesso() {
         {enviando ? "Enviando…" : "Receber link de acesso"}
       </button>
       <p className="text-center text-sm text-neutral-400">
-        Ainda não é aluno? A assinatura do Método T.A.P.I. abre em breve.
+        Ainda não é aluno? As inscrições da MS Digital abrem em breve.
       </p>
     </form>
   );

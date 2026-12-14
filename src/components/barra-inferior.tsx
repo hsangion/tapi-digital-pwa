@@ -11,16 +11,35 @@ const ITENS = [
   { href: "/perfil", rotulo: "Perfil", icone: "M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0" },
 ];
 
-/** Barra inferior fixa do aluno: Hoje, Treino, Diário, Evolução e Perfil. */
-export function BarraInferior() {
+const TURMAS = {
+  href: "/turmas",
+  rotulo: "Turmas",
+  icone: "M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2 20a7 7 0 0114 0M16 4.5a3.5 3.5 0 010 6.5M18 14a7 7 0 014 6",
+};
+
+/**
+ * Barra inferior fixa: Hoje, Treino, Diário, Evolução e Perfil.
+ * Para professor e admin, Turmas entra no lugar de Evolução.
+ */
+export function BarraInferior({ equipe = false }: { equipe?: boolean }) {
   const pathname = usePathname();
+  return <Barra equipe={equipe} pathname={pathname} />;
+}
+
+/** Mesma barra, sem item marcado, enquanto o papel do usuário carrega. */
+export function BarraCarregando() {
+  return <Barra equipe={false} pathname="" />;
+}
+
+function Barra({ equipe, pathname }: { equipe: boolean; pathname: string }) {
+  const itens = equipe ? ITENS.map((item) => (item.href === "/evolucao" ? TURMAS : item)) : ITENS;
   return (
     <nav
       aria-label="Navegação principal"
       className="fixed inset-x-0 bottom-0 z-10 border-t border-grafite bg-preto pb-[env(safe-area-inset-bottom)]"
     >
       <ul className="mx-auto flex max-w-lg">
-        {ITENS.map((item) => {
+        {itens.map((item) => {
           const ativo = pathname === item.href || pathname.startsWith(`${item.href}/`);
           return (
             <li key={item.href} className="flex-1">

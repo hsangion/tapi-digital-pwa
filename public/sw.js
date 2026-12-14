@@ -1,4 +1,4 @@
-// Service worker do Método T.A.P.I.
+// Service worker da MS Digital.
 // - Arquivos estáticos do Next (/_next/static, ícones): cache primeiro.
 // - Telas: rede primeiro; sem conexão, abre a última versão vista ou /offline.
 // - Ao sair da conta, apaga as telas guardadas no aparelho.

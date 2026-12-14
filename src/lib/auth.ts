@@ -2,7 +2,7 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
-export type Papel = "aluno" | "treinador" | "admin";
+export type Papel = "aluno" | "professor" | "admin";
 
 export type Usuario = {
   id: string;

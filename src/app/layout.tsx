@@ -16,15 +16,15 @@ const barlow = Barlow_Semi_Condensed({
 
 export const metadata: Metadata = {
   title: {
-    default: "Método T.A.P.I.",
-    template: "%s · Método T.A.P.I.",
+    default: "MS Digital",
+    template: "%s · MS Digital",
   },
   description:
-    "Treinamento de Alta Performance Integral, da Academia Movimento e Saúde Integrada.",
-  applicationName: "Método T.A.P.I.",
+    "Acompanhamento digital da Movimento e Saúde Integrada, com o Método T.A.P.I.",
+  applicationName: "MS Digital",
   appleWebApp: {
     capable: true,
-    title: "T.A.P.I.",
+    title: "MS Digital",
     statusBarStyle: "black",
   },
   formatDetection: { telephone: false },

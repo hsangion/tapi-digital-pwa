@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { supabaseKey, supabaseUrl } from "./env";
 
-/** Rotas que só abrem com o aluno ou treinador logado. */
+/** Rotas que só abrem com alguém logado. */
 const ROTAS_PROTEGIDAS = [
   "/hoje",
   "/treino",
@@ -11,6 +11,7 @@ const ROTAS_PROTEGIDAS = [
   "/perfil",
   "/boas-vindas",
   "/diagnostico",
+  "/turmas",
 ];
 
 /**

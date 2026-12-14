@@ -105,3 +105,22 @@ export async function liberarTreino(questionarioId: number): Promise<{ ok: boole
   refresh();
   return { ok: true };
 }
+
+/** Arquiva ou reativa a turma; o admin também troca o professor responsável. */
+export async function alterarTurma(entrada: {
+  turmaId: string;
+  ativa?: boolean;
+  professorId?: string;
+}): Promise<{ ok: boolean; erro?: string }> {
+  const { supabase, admin } = await clienteDaEquipe();
+  const mudancas: { ativa?: boolean; professor_id?: string } = {};
+  if (typeof entrada.ativa === "boolean") mudancas.ativa = entrada.ativa;
+  if (entrada.professorId) {
+    if (!admin) return { ok: false, erro: "Só o admin troca o professor da turma." };
+    mudancas.professor_id = entrada.professorId;
+  }
+  const { error } = await supabase.from("turma").update(mudancas).eq("id", entrada.turmaId);
+  if (error) return { ok: false, erro: ERRO_GENERICO };
+  refresh();
+  return { ok: true };
+}

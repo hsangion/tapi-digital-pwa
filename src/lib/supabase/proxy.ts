@@ -12,6 +12,7 @@ const ROTAS_PROTEGIDAS = [
   "/boas-vindas",
   "/diagnostico",
   "/turmas",
+  "/pessoas",
 ];
 
 /**

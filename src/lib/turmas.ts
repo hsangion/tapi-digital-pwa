@@ -56,6 +56,7 @@ export type DetalheTurma = {
   nome: string;
   modalidade: Modalidade;
   ativa: boolean;
+  professorId: string;
   professorNome: string | null;
   alunos: AlunoDaTurma[];
 };
@@ -66,7 +67,7 @@ export async function getTurma(id: string): Promise<DetalheTurma | null> {
   const { data: t } = await supabase
     .from("turma")
     .select(
-      "id, nome, modalidade, ativa, professor:perfil(nome, email), matricula(id, aluno_id, modalidade, status, inicio, aluno:perfil(nome, email))",
+      "id, nome, modalidade, ativa, professor_id, professor:perfil(nome, email), matricula(id, aluno_id, modalidade, status, inicio, aluno:perfil(nome, email))",
     )
     .eq("id", id)
     .maybeSingle();
@@ -136,6 +137,7 @@ export async function getTurma(id: string): Promise<DetalheTurma | null> {
     nome: t.nome,
     modalidade: t.modalidade,
     ativa: t.ativa,
+    professorId: t.professor_id,
     professorNome: professor?.nome ?? professor?.email ?? null,
     alunos,
   };

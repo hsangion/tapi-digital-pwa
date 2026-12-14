@@ -42,6 +42,17 @@ Stack: Next.js 16 (App Router, React, TypeScript, Tailwind CSS 4) + Supabase
 Fica para depois: organização por professor parceiro (Fase 2), cadastrar aluno
 novo pelo app (hoje o admin cria a conta no Supabase; depois a Hotmart cria).
 
+## Tela Pessoas (admin)
+
+Para administrar pelo celular, sem abrir o Supabase: o admin cadastra alunos,
+professores e outros admins (a conta é criada sem enviar e-mail; a pessoa entra
+pedindo o link com o próprio e-mail), troca papéis e, no cadastro de aluno,
+já matricula numa turma. Na tela da turma, o admin troca o professor
+responsável e qualquer professor arquiva ou reativa a própria turma.
+
+Cadastrar exige a variável `SUPABASE_SECRET_KEY` na Vercel (passo único, veja
+`.env.example`). Trocar papéis funciona sem ela.
+
 ## Como rodar
 
 1. Instale o Node.js 20 ou mais novo e rode `npm install`.
@@ -86,8 +97,9 @@ Assunto sugerido: **Seu acesso à MS Digital**. Em **SMTP Settings**, use
 ## Publicar na Vercel
 
 1. Importe o repositório na Vercel.
-2. Em **Environment Variables**, crie `NEXT_PUBLIC_SUPABASE_URL` e
-   `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+2. Em **Environment Variables**, crie `NEXT_PUBLIC_SUPABASE_URL`,
+   `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` e `SUPABASE_SECRET_KEY` (esta última
+   só no servidor, para a tela Pessoas).
 3. Depois de registrar o domínio do T.A.P.I., adicione-o em **Domains** e
    atualize a *Site URL* do Supabase.
 

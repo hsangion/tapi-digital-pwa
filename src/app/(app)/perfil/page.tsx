@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { getUsuarioAtual } from "@/lib/auth";
+import { listarMetodosEditaveis } from "@/lib/metodo-admin";
 import { getMeuProfessor, MODALIDADES } from "@/lib/turmas";
 import { SeletorAcademia } from "./seletor-academia";
 
@@ -27,7 +28,10 @@ export default function Perfil() {
 
 async function DadosPerfil() {
   const usuario = await getUsuarioAtual();
-  const meuProfessor = usuario.papeis.includes("aluno") ? await getMeuProfessor(usuario.academia?.id ?? null) : null;
+  const [meuProfessor, editaveis] = await Promise.all([
+    usuario.papeis.includes("aluno") ? getMeuProfessor(usuario.academia?.id ?? null) : null,
+    usuario.academia ? listarMetodosEditaveis(usuario.academia.id) : [],
+  ]);
   return (
     <>
     <dl className="cartao mt-6 flex flex-col gap-3">
@@ -71,6 +75,11 @@ async function DadosPerfil() {
     {usuario.papel !== "aluno" && (
       <Link href="/turmas" className="botao-secundario mt-6 w-full">
         Ver turmas e alunos
+      </Link>
+    )}
+    {editaveis.length > 0 && (
+      <Link href="/metodo" className="botao-secundario mt-3 w-full">
+        Editar textos e práticas do método
       </Link>
     )}
     {usuario.papel === "admin" && (

@@ -2,7 +2,7 @@
 
 import { useActionState, useState, useTransition } from "react";
 import { MODALIDADES, type Modalidade } from "@/lib/rotulos-turma";
-import { cadastrarPessoa, trocarPapel, type EstadoCadastro } from "./actions";
+import { alterarPapel, cadastrarPessoa, type EstadoCadastro } from "./actions";
 
 type Papel = "aluno" | "professor" | "admin";
 
@@ -17,7 +17,7 @@ export function FormularioCadastro({
   turmas: { id: string; nome: string; modalidade: Modalidade }[];
 }) {
   const [estado, enviar, enviando] = useActionState(cadastrarPessoa, INICIAL);
-  const [papel, setPapel] = useState<Papel>("aluno");
+  const [papeis, setPapeis] = useState<Papel[]>(["aluno"]);
   const [turmaId, setTurmaId] = useState("");
   const turma = turmas.find((t) => t.id === turmaId);
 
@@ -40,17 +40,27 @@ export function FormularioCadastro({
             placeholder="pessoa@exemplo.com"
           />
         </label>
-        <label className="flex flex-col gap-2">
-          <span className="text-sm font-semibold">Papel</span>
-          <select name="papel" className="campo" value={papel} onChange={(e) => setPapel(e.target.value as Papel)}>
-            {Object.entries(PAPEIS).map(([valor, rotulo]) => (
-              <option key={valor} value={valor}>
-                {rotulo}
-              </option>
-            ))}
-          </select>
-        </label>
-        {papel === "aluno" && (
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-2 text-sm font-semibold">Papéis (pode marcar mais de um)</legend>
+          {(Object.keys(PAPEIS) as Papel[]).map((valor) => (
+            <label key={valor} className="flex min-h-11 items-center gap-3">
+              <input
+                type="checkbox"
+                name="papeis"
+                value={valor}
+                className="size-5 accent-dourado"
+                checked={papeis.includes(valor)}
+                onChange={(e) =>
+                  setPapeis((atuais) =>
+                    e.target.checked ? [...atuais, valor] : atuais.filter((p) => p !== valor),
+                  )
+                }
+              />
+              {PAPEIS[valor]}
+            </label>
+          ))}
+        </fieldset>
+        {papeis.includes("aluno") && (
           <>
             <label className="flex flex-col gap-2">
               <span className="text-sm font-semibold">Matricular na turma (opcional)</span>
@@ -90,45 +100,54 @@ export function FormularioCadastro({
   );
 }
 
-/** Papel da pessoa, salvo ao trocar. */
-export function SeletorPapel({ pessoaId, papel }: { pessoaId: string; papel: Papel }) {
-  const [valor, setValor] = useState(papel);
+/** Papéis da pessoa na academia: cada caixa liga ou desliga um papel e salva na hora. */
+export function PapeisDaPessoa({ pessoaId, papeis }: { pessoaId: string; papeis: Papel[] }) {
+  const [marcados, setMarcados] = useState(papeis);
   const [salvando, iniciar] = useTransition();
   const [erro, setErro] = useState<string | null>(null);
 
-  function salvar(novo: Papel) {
-    const anterior = valor;
-    setValor(novo);
+  function salvar(papel: Papel, ativo: boolean) {
+    const anteriores = marcados;
+    setMarcados(ativo ? [...marcados, papel] : marcados.filter((p) => p !== papel));
     setErro(null);
     iniciar(async () => {
-      const r = await trocarPapel({ pessoaId, papel: novo });
+      const r = await alterarPapel({ pessoaId, papel, ativo });
       if (!r.ok) {
-        setValor(anterior);
+        setMarcados(anteriores);
         setErro(r.erro ?? "Não foi possível salvar.");
       }
     });
   }
 
   return (
-    <div className="mt-3">
-      <select
-        aria-label="Papel"
-        className="campo"
-        value={valor}
-        disabled={salvando}
-        onChange={(e) => salvar(e.target.value as Papel)}
-      >
-        {Object.entries(PAPEIS).map(([v, rotulo]) => (
-          <option key={v} value={v}>
-            {rotulo}
-          </option>
-        ))}
-      </select>
+    <fieldset className="mt-3" disabled={salvando}>
+      <legend className="sr-only">Papéis</legend>
+      <div className="flex flex-wrap gap-2">
+        {(Object.keys(PAPEIS) as Papel[]).map((papel) => {
+          const ativo = marcados.includes(papel);
+          return (
+            <label
+              key={papel}
+              className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-semibold ${
+                ativo ? "border-dourado text-white" : "border-grafite text-neutral-400"
+              }`}
+            >
+              <input
+                type="checkbox"
+                className="size-4 accent-dourado"
+                checked={ativo}
+                onChange={(e) => salvar(papel, e.target.checked)}
+              />
+              {PAPEIS[papel]}
+            </label>
+          );
+        })}
+      </div>
       {erro && (
         <p role="alert" className="mt-2 text-sm text-[#f4c0af]">
           {erro}
         </p>
       )}
-    </div>
+    </fieldset>
   );
 }

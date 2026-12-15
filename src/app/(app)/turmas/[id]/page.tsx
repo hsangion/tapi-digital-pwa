@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { getUsuarioAtual } from "@/lib/auth";
-import { getTurma, listarProfessores, MODALIDADES, type AlunoDaTurma } from "@/lib/turmas";
+import { getTurma, listarMetodos, listarProfessores, MODALIDADES, type AlunoDaTurma } from "@/lib/turmas";
 import { AjustesMatricula, AjustesTurma, BotaoLiberarTreino, FormularioMatricula } from "../formularios";
 
 export const metadata = { title: "Turma" };
@@ -29,11 +29,16 @@ export default function Turma({ params }: PageProps<"/turmas/[id]">) {
 
 async function Conteudo({ params }: { params: Promise<{ id: string }> }) {
   const usuario = await getUsuarioAtual();
-  if (usuario.papel === "aluno") redirect("/hoje");
+  if (usuario.papel === "aluno" || !usuario.academia) redirect("/hoje");
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
+  const academiaId = usuario.academia.id;
   const admin = usuario.papel === "admin";
-  const [turma, professores] = await Promise.all([getTurma(id), admin ? listarProfessores() : null]);
+  const [turma, professores, metodos] = await Promise.all([
+    getTurma(id),
+    admin ? listarProfessores(academiaId) : null,
+    listarMetodos(academiaId),
+  ]);
   if (!turma) notFound();
 
   const atuais = turma.alunos.filter((a) => a.status !== "encerrada");
@@ -44,6 +49,7 @@ async function Conteudo({ params }: { params: Promise<{ id: string }> }) {
       <h1 className="titulo-tela mt-4 text-3xl">{turma.nome}</h1>
       <p className="mt-2 text-neutral-300">
         {MODALIDADES[turma.modalidade]}
+        {turma.metodoNome ? ` · método ${turma.metodoNome}` : " · sem método"}
         {turma.professorNome ? ` · professor ${turma.professorNome}` : ""}
         {turma.ativa ? "" : " · arquivada"}
       </p>
@@ -68,11 +74,13 @@ async function Conteudo({ params }: { params: Promise<{ id: string }> }) {
 
       <h2 className="mt-8 font-titulo text-lg font-semibold tracking-wide uppercase">Turma</h2>
       <AjustesTurma
-        key={`${turma.professorId}-${turma.ativa}`}
+        key={`${turma.professorId}-${turma.ativa}-${turma.metodoId}`}
         turmaId={turma.id}
         ativa={turma.ativa}
         professorId={turma.professorId}
         professores={professores}
+        metodoId={turma.metodoId}
+        metodos={metodos.map((m) => ({ id: m.id, nome: m.nome }))}
       />
 
       {encerrados.length > 0 && (

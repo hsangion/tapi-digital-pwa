@@ -24,21 +24,28 @@ export type EstadoJornada = {
   diagnosticoFeito: boolean;
 };
 
-/** Lê, com as regras de acesso do aluno logado, onde ele está nas boas-vindas e no diagnóstico. */
-export async function getEstadoJornada(alunoId: string): Promise<EstadoJornada> {
+/**
+ * Lê, com as regras de acesso de quem está logado, onde o aluno está nas boas-vindas e no
+ * diagnóstico desta academia (cada academia tem a sua jornada).
+ */
+export async function getEstadoJornada(alunoId: string, academiaId: string | null): Promise<EstadoJornada> {
   const supabase = await createClient();
+  // Sem academia (pessoa sem papel em nenhuma), nada a mostrar.
+  const academia = academiaId ?? "00000000-0000-0000-0000-000000000000";
 
   const [aceite, saude, vitalidade, rodas] = await Promise.all([
     supabase
       .from("aceite_termos")
       .select("id")
       .eq("aluno_id", alunoId)
+      .eq("academia_id", academia)
       .eq("versao", VERSAO_TERMOS)
       .maybeSingle(),
     supabase
       .from("questionario_saude")
       .select("risco, liberado_em")
       .eq("aluno_id", alunoId)
+      .eq("academia_id", academia)
       .order("respondido_em", { ascending: false })
       .limit(1)
       .maybeSingle(),
@@ -48,6 +55,7 @@ export async function getEstadoJornada(alunoId: string): Promise<EstadoJornada> 
         "id, notas, subtotal_fisico, subtotal_emocional, subtotal_mental, subtotal_espiritual, total, faixa, reflexao_drena, reflexao_3_dias, concluida_em",
       )
       .eq("aluno_id", alunoId)
+      .eq("academia_id", academia)
       .order("iniciada_em", { ascending: false })
       .limit(1)
       .maybeSingle(),
@@ -55,6 +63,7 @@ export async function getEstadoJornada(alunoId: string): Promise<EstadoJornada> 
       .from("roda_performance")
       .select("mes_jornada, corpo, mente, emocoes, proposito, respondida_em")
       .eq("aluno_id", alunoId)
+      .eq("academia_id", academia)
       .order("mes_jornada"),
   ]);
 

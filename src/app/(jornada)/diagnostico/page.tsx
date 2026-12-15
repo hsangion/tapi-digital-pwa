@@ -18,7 +18,7 @@ export default function Diagnostico() {
 
 async function Conteudo() {
   const usuario = await getUsuarioAtual();
-  const estado = await getEstadoJornada(usuario.id);
+  const estado = await getEstadoJornada(usuario.id, usuario.academia?.id ?? null);
   if (!estado.boasVindasFeitas) redirect("/boas-vindas");
 
   const v = estado.vitalidade;

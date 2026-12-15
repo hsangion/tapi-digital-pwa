@@ -28,13 +28,26 @@ function Rotulo({ children }: { children: React.ReactNode }) {
   return <span className="text-sm font-semibold">{children}</span>;
 }
 
+/** Explica o que o campo muda para o aluno e para que serve. */
+function Ajuda({ children }: { children: React.ReactNode }) {
+  return <span className="text-xs leading-snug text-neutral-400">{children}</span>;
+}
+
+/** Bloco de explicação no topo de cada formulário. */
+function Explicacao({ children }: { children: React.ReactNode }) {
+  return <div className="rounded-lg border border-cinza/60 p-3 text-sm leading-relaxed text-neutral-300">{children}</div>;
+}
+
 const AREA = "w-full rounded-lg border border-cinza bg-[#141414] p-3 text-base text-white focus:outline-2 focus:outline-dourado";
 
 function Aprovado({ valor, onChange }: { valor: boolean; onChange: (v: boolean) => void }) {
   return (
     <label className="flex min-h-11 items-center gap-3">
       <input type="checkbox" checked={valor} onChange={(e) => onChange(e.target.checked)} className="h-5 w-5 accent-dourado" />
-      <span>Texto aprovado (deixa de ser provisório)</span>
+      <span className="flex flex-col">
+        <span>Texto aprovado (deixa de ser provisório)</span>
+        <Ajuda>Só para controle da revisão. O aluno vê o mesmo texto, aprovado ou não.</Ajuda>
+      </span>
     </label>
   );
 }
@@ -85,6 +98,11 @@ export function EditorEtapas({ metodoId, etapas }: { metodoId: string; etapas: E
         );
       }}
     >
+      <Explicacao>
+        As etapas dividem as semanas da jornada. O aluno vê no topo da tela Hoje o nome da etapa da semana dele
+        (&quot;Semana 3 de 13 · Direção&quot;) e a descrição logo abaixo. Mudar as etapas não libera nem esconde
+        práticas: cada prática tem a sua própria semana.
+      </Explicacao>
       {lista.map((e, i) => (
         <fieldset key={e.id} className="flex flex-col gap-2 border-b border-cinza/50 pb-4 last:border-0 last:pb-0">
           <legend className="sr-only">Etapa {e.ordem}</legend>
@@ -126,6 +144,13 @@ export function EditorEtapas({ metodoId, etapas }: { metodoId: string; etapas: E
             onChange={(ev) => mudar(i, { descricao: ev.target.value })}
             aria-label={`Descrição de ${e.nome}`}
           />
+          {i === 0 && (
+            <Ajuda>
+              Nome: aparece no Hoje ao lado da semana. De/Até: semanas da jornada em que a etapa vale, contadas a partir
+              do início da matrícula (semana 1 = primeiros 7 dias). Depois da última semana, o aluno continua na última
+              etapa. Descrição: frase curta que o aluno lê abaixo da barra de semanas.
+            </Ajuda>
+          )}
         </fieldset>
       ))}
       <Aprovado valor={aprovado} onChange={setAprovado} />
@@ -160,12 +185,26 @@ function ListaPerguntas({
   }
   return (
     <ol className="flex flex-col gap-4">
+      <li>
+        <Explicacao>
+          Perguntas que o aluno responde{comPilar ? " no Diário, todos os dias" : " no check-in semanal, uma vez por semana"}.
+          Nenhuma é obrigatória. Um texto novo vale a partir do próximo registro: os registros antigos guardam a
+          pergunta como estava quando o aluno respondeu.
+          {comPilar ? "" : " O professor lê as respostas e responde na tela Turmas."}
+        </Explicacao>
+      </li>
       {perguntas.map((p, i) => (
         <li key={p.chave || `nova-${i}`} className="flex flex-col gap-2">
           <label className="flex flex-col gap-1">
             <Rotulo>Pergunta {i + 1}</Rotulo>
             <textarea className={AREA} rows={2} maxLength={300} value={p.texto} onChange={(e) => mudar(i, { texto: e.target.value })} />
           </label>
+          {i === 0 && (
+            <Ajuda>
+              {comPilar ? "Pilar: define a cor da marca ao lado da pergunta e prepara os relatórios por pilar. " : ""}
+              As setas mudam a ordem em que o aluno vê as perguntas. Tirar uma pergunta não apaga o que já foi respondido.
+            </Ajuda>
+          )}
           <div className="flex flex-wrap items-center gap-2">
             {comPilar && (
               <select
@@ -257,10 +296,12 @@ export function EditorInstrumento({ metodoId, instrumento }: { metodoId: string;
       <label className="flex flex-col gap-2">
         <Rotulo>Nome que o aluno vê</Rotulo>
         <input className="campo" value={nome} maxLength={60} onChange={(e) => setNome(e.target.value)} />
+        <Ajuda>Título da tela do aluno. O cartão na tela Hoje continua com o nome padrão.</Ajuda>
       </label>
       <label className="flex flex-col gap-2">
         <Rotulo>Texto de abertura</Rotulo>
         <textarea className={AREA} rows={3} maxLength={1000} value={introducao} onChange={(e) => setIntroducao(e.target.value)} />
+        <Ajuda>Aparece no topo da tela, antes das perguntas. Serve para lembrar o aluno do porquê do registro.</Ajuda>
       </label>
 
       {tipo !== "checkin_rapido" && (
@@ -270,16 +311,22 @@ export function EditorInstrumento({ metodoId, instrumento }: { metodoId: string;
         <label className="flex flex-col gap-2">
           <Rotulo>Campo livre no final</Rotulo>
           <input className="campo" value={campoLivre} maxLength={100} onChange={(e) => setCampoLivre(e.target.value)} />
+          <Ajuda>Título do último campo, de texto livre, para o que não coube nas perguntas.</Ajuda>
         </label>
       )}
       {tipo === "checkin_semanal" && (
         <label className="flex flex-col gap-2">
           <Rotulo>Pergunta da nota (0 a 10)</Rotulo>
           <input className="campo" value={textoNota} maxLength={200} onChange={(e) => setTextoNota(e.target.value)} />
+          <Ajuda>Pergunta acima da escala de 0 a 10. A nota é obrigatória e aparece para o professor junto das respostas.</Ajuda>
         </label>
       )}
       {tipo === "checkin_rapido" && (
         <>
+          <Explicacao>
+            O aluno marca de 1 a 5 como estão corpo, mente e emoções, quantas vezes quiser no dia. As três escalas são
+            fixas, porque cada uma vira um número guardado para acompanhar a evolução. Aqui você muda só as palavras.
+          </Explicacao>
           {escalas.map((e, i) => (
             <label key={e.chave} className="flex flex-col gap-2">
               <Rotulo>Pergunta de {PILARES_PRATICA[e.chave].nome}</Rotulo>
@@ -292,7 +339,10 @@ export function EditorInstrumento({ metodoId, instrumento }: { metodoId: string;
             </label>
           ))}
           <fieldset className="flex flex-col gap-2">
-            <legend className="mb-2 text-sm font-semibold">Rótulos da escala, do 1 ao 5</legend>
+            <legend className="mb-2 flex flex-col text-sm font-semibold">
+              Rótulos da escala, do 1 ao 5
+              <Ajuda>Palavras que aparecem embaixo de cada número, do pior (1) ao melhor (5).</Ajuda>
+            </legend>
             {rotulos.map((r, i) => (
               <input
                 key={i}
@@ -307,6 +357,7 @@ export function EditorInstrumento({ metodoId, instrumento }: { metodoId: string;
           <label className="flex flex-col gap-2">
             <Rotulo>Pergunta aberta (opcional para o aluno)</Rotulo>
             <input className="campo" value={perguntaAberta} maxLength={200} onChange={(e) => setPerguntaAberta(e.target.value)} />
+            <Ajuda>Campo de texto depois das escalas. O aluno pode deixar em branco.</Ajuda>
           </label>
         </>
       )}
@@ -357,6 +408,10 @@ export function EditorPratica({ metodoId, pratica }: { metodoId: string; pratica
         enviar(pratica?.ativa ?? true);
       }}
     >
+      <Explicacao>
+        As práticas aparecem na tela Práticas e uma delas é sugerida no Hoje, a cada dia. O aluno marca como feita e
+        pode escrever como foi. Mudanças valem na hora.
+      </Explicacao>
       <label className="flex flex-col gap-2">
         <Rotulo>Pilar</Rotulo>
         <select className="campo" value={p.pilar} onChange={(e) => setP({ ...p, pilar: e.target.value as ChavePilarPratica })}>
@@ -366,6 +421,7 @@ export function EditorPratica({ metodoId, pratica }: { metodoId: string; pratica
             </option>
           ))}
         </select>
+        <Ajuda>Define a cor do cartão e o filtro da tela Práticas.</Ajuda>
       </label>
       <label className="flex flex-col gap-2">
         <Rotulo>Título</Rotulo>
@@ -374,11 +430,12 @@ export function EditorPratica({ metodoId, pratica }: { metodoId: string; pratica
       <label className="flex flex-col gap-2">
         <Rotulo>Resumo (uma linha)</Rotulo>
         <input className="campo" value={p.resumo} maxLength={300} onChange={(e) => setP({ ...p, resumo: e.target.value })} />
+        <Ajuda>Aparece na lista, abaixo do título, para o aluno decidir se quer fazer.</Ajuda>
       </label>
       <label className="flex flex-col gap-2">
         <Rotulo>Passo a passo</Rotulo>
         <textarea className={AREA} rows={8} maxLength={8000} value={p.conteudo} onChange={(e) => setP({ ...p, conteudo: e.target.value })} />
-        <span className="text-xs text-neutral-400">Deixe uma linha em branco entre os parágrafos.</span>
+        <Ajuda>O texto que o aluno lê ao abrir a prática. Deixe uma linha em branco entre os parágrafos.</Ajuda>
       </label>
       <div className="grid grid-cols-2 gap-3">
         <label className="flex flex-col gap-2">
@@ -392,6 +449,7 @@ export function EditorPratica({ metodoId, pratica }: { metodoId: string; pratica
             value={p.duracaoMin}
             onChange={(e) => setP({ ...p, duracaoMin: Number(e.target.value) })}
           />
+          <Ajuda>Só informa o aluno, na lista e no Hoje.</Ajuda>
         </label>
         <label className="flex flex-col gap-2">
           <Rotulo>Libera na semana</Rotulo>
@@ -404,6 +462,7 @@ export function EditorPratica({ metodoId, pratica }: { metodoId: string; pratica
             value={p.semanaLiberacao}
             onChange={(e) => setP({ ...p, semanaLiberacao: Number(e.target.value) })}
           />
+          <Ajuda>Antes dessa semana da jornada, a prática fica em &quot;Nas próximas semanas&quot;, sem abrir.</Ajuda>
         </label>
       </div>
       <label className="flex flex-col gap-2">
@@ -413,11 +472,16 @@ export function EditorPratica({ metodoId, pratica }: { metodoId: string; pratica
           <option value="audio">Áudio (link)</option>
           <option value="video">Vídeo (link)</option>
         </select>
+        <Ajuda>Áudio e vídeo tocam dentro do app, acima do passo a passo.</Ajuda>
       </label>
       {p.formato !== "texto" && (
         <label className="flex flex-col gap-2">
           <Rotulo>Link do {p.formato === "audio" ? "áudio" : "vídeo"} (https://)</Rotulo>
           <input className="campo" type="url" value={p.midiaUrl} onChange={(e) => setP({ ...p, midiaUrl: e.target.value })} />
+          <Ajuda>
+            Precisa ser o link direto do arquivo (terminando em .mp3, .m4a ou .mp4). Links de página do YouTube ou do
+            Google Drive não tocam aqui.
+          </Ajuda>
         </label>
       )}
       <Aprovado valor={aprovado} onChange={setAprovado} />
@@ -429,6 +493,9 @@ export function EditorPratica({ metodoId, pratica }: { metodoId: string; pratica
         <button type="button" className="botao-secundario w-full" disabled={enviando} onClick={() => enviar(!pratica.ativa)}>
           {pratica.ativa ? "Arquivar (some para os alunos)" : "Reativar"}
         </button>
+      )}
+      {pratica?.ativa && (
+        <Ajuda>Arquivar tira a prática da lista dos alunos. O histórico de quem já fez continua guardado.</Ajuda>
       )}
     </form>
   );

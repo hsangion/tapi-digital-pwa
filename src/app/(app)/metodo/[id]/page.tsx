@@ -56,10 +56,16 @@ async function Conteudo({ params }: { params: Promise<{ id: string }> }) {
       )}
 
       <h2 className="mt-8 font-titulo text-lg font-semibold tracking-wide uppercase">Etapas por semana</h2>
-      <p className="mt-1 text-sm text-neutral-400">No T.A.P.I., as etapas do Protocolo 4D.</p>
+      <p className="mt-1 text-sm text-neutral-400">
+        No T.A.P.I., as etapas do Protocolo 4D. Definem o que o aluno lê no topo da tela Hoje em cada semana.
+      </p>
       <EditorEtapas metodoId={c.metodo.id} etapas={c.etapas} />
 
       <h2 className="mt-8 font-titulo text-lg font-semibold tracking-wide uppercase">Perguntas</h2>
+      <p className="mt-1 text-sm text-neutral-400">
+        Textos do Diário (todo dia), do check-in rápido (corpo, mente e emoções, quando o aluno quiser) e do check-in
+        semanal (respondido pelo professor).
+      </p>
       <ul className="mt-3 flex flex-col gap-3">
         {(Object.keys(NOMES_INSTRUMENTO) as TipoInstrumento[]).map((tipo) => {
           const i = c.instrumentos[tipo];
@@ -82,6 +88,9 @@ async function Conteudo({ params }: { params: Promise<{ id: string }> }) {
       </ul>
 
       <h2 className="mt-8 font-titulo text-lg font-semibold tracking-wide uppercase">Práticas ({c.praticas.filter((p) => p.ativa).length})</h2>
+      <p className="mt-1 text-sm text-neutral-400">
+        Exercícios curtos dos quatro pilares, liberados pela semana da jornada. Toque numa prática para editar ou arquivar.
+      </p>
       <Link href={`/metodo/${c.metodo.id}/pratica/nova`} className="botao-secundario mt-3 w-full">
         Nova prática
       </Link>

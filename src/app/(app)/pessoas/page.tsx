@@ -5,11 +5,11 @@ import { getUsuarioAtual } from "@/lib/auth";
 import { listarPessoas } from "@/lib/pessoas";
 import { chaveSecretaConfigurada } from "@/lib/supabase/admin";
 import { listarTurmas, MODALIDADES } from "@/lib/turmas";
-import { FormularioCadastro, SeletorPapel } from "./formularios";
+import { FormularioCadastro, PapeisDaPessoa } from "./formularios";
 
 export const metadata = { title: "Pessoas" };
 
-/** Pessoas (só admin): cadastrar contas, trocar papel e ver a turma de cada aluno. */
+/** Pessoas (só admin): cadastrar contas, ligar e desligar papéis e ver a turma de cada aluno. */
 export default function Pessoas() {
   return (
     <main>
@@ -26,15 +26,17 @@ export default function Pessoas() {
 
 async function Conteudo() {
   const usuario = await getUsuarioAtual();
-  if (usuario.papel !== "admin") redirect("/hoje");
-  const [pessoas, turmas] = await Promise.all([listarPessoas(), listarTurmas()]);
+  if (usuario.papel !== "admin" || !usuario.academia) redirect("/hoje");
+  const academiaId = usuario.academia.id;
+  const [pessoas, turmas] = await Promise.all([listarPessoas(academiaId), listarTurmas(academiaId)]);
   const chaveOk = chaveSecretaConfigurada();
 
   return (
     <>
       <p className="mt-2 text-neutral-300">
-        Cadastre alunos, professores e admins e troque o papel de cada um. Quem você cadastra entra pelo app com o
-        próprio e-mail, sem senha.
+        Cadastre alunos, professores e admins da {usuario.academia.nome}. Uma pessoa pode ter mais de um papel: um
+        professor marcado também como aluno faz a própria jornada e pode ser matriculado na turma de outro professor.
+        Quem você cadastra entra pelo app com o próprio e-mail, sem senha.
       </p>
 
       <h2 className="mt-8 font-titulo text-lg font-semibold tracking-wide uppercase">Cadastrar pessoa</h2>
@@ -42,7 +44,7 @@ async function Conteudo() {
         <div className="cartao mt-3 border-l-4 border-emocoes">
           <p className="text-sm">
             Para cadastrar pelo app, falta um passo único: guardar a chave secreta do Supabase na Vercel, com o nome{" "}
-            <code>SUPABASE_SECRET_KEY</code>. Trocar papéis já funciona sem ela.
+            <code>SUPABASE_SECRET_KEY</code>. Marcar papéis já funciona sem ela.
           </p>
         </div>
       )}
@@ -65,13 +67,13 @@ async function Conteudo() {
             <p className="mt-1 text-sm text-neutral-300">
               {p.turmaAtiva
                 ? `Turma ${p.turmaAtiva.nome} · ${MODALIDADES[p.turmaAtiva.modalidade]}`
-                : p.papel === "aluno"
+                : p.papeis.includes("aluno")
                   ? "Sem turma"
                   : null}
               {p.turmasComoProfessor > 0 &&
                 `${p.turmaAtiva ? " · " : ""}Professor de ${p.turmasComoProfessor} ${p.turmasComoProfessor === 1 ? "turma" : "turmas"}`}
             </p>
-            <SeletorPapel pessoaId={p.id} papel={p.papel} />
+            <PapeisDaPessoa key={p.papeis.join()} pessoaId={p.id} papeis={p.papeis} />
           </li>
         ))}
       </ul>

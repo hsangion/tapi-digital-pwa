@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { getUsuarioAtual } from "@/lib/auth";
-import { listarProfessores, listarTurmas, MODALIDADES } from "@/lib/turmas";
+import { listarMetodos, listarProfessores, listarTurmas, MODALIDADES } from "@/lib/turmas";
 import { FormularioNovaTurma } from "./formularios";
 
 export const metadata = { title: "Turmas" };
@@ -21,9 +21,14 @@ export default function Turmas() {
 
 async function ListaTurmas() {
   const usuario = await getUsuarioAtual();
-  if (usuario.papel === "aluno") redirect("/hoje");
+  if (usuario.papel === "aluno" || !usuario.academia) redirect("/hoje");
+  const academiaId = usuario.academia.id;
   const admin = usuario.papel === "admin";
-  const [turmas, professores] = await Promise.all([listarTurmas(), admin ? listarProfessores() : []]);
+  const [turmas, professores, metodos] = await Promise.all([
+    listarTurmas(academiaId),
+    admin ? listarProfessores(academiaId) : [],
+    listarMetodos(academiaId),
+  ]);
 
   return (
     <>
@@ -32,7 +37,7 @@ async function ListaTurmas() {
       </p>
       {admin && (
         <Link href="/pessoas" className="botao-secundario mt-4 w-full">
-          Cadastrar pessoas e trocar papéis
+          Cadastrar pessoas e marcar papéis
         </Link>
       )}
 
@@ -49,6 +54,7 @@ async function ListaTurmas() {
                   <span className="font-titulo text-xl font-bold">{t.nome}</span>
                   <span className="text-sm text-neutral-300">
                     {MODALIDADES[t.modalidade]}
+                    {t.metodoNome ? ` · ${t.metodoNome}` : " · sem método"}
                     {admin && t.professorNome ? ` · ${t.professorNome}` : ""}
                     {t.ativa ? "" : " · arquivada"}
                   </span>
@@ -64,7 +70,11 @@ async function ListaTurmas() {
       )}
 
       <h2 className="mt-8 font-titulo text-lg font-semibold tracking-wide uppercase">Nova turma</h2>
-      <FormularioNovaTurma professores={admin ? professores : null} usuarioId={usuario.id} />
+      <FormularioNovaTurma
+        professores={admin ? professores : null}
+        usuarioId={usuario.id}
+        metodos={metodos.map((m) => ({ id: m.id, nome: m.nome }))}
+      />
     </>
   );
 }

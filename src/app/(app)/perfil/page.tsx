@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { getUsuarioAtual } from "@/lib/auth";
 import { getMeuProfessor, MODALIDADES } from "@/lib/turmas";
+import { SeletorAcademia } from "./seletor-academia";
 
 export const metadata = { title: "Perfil" };
 
@@ -26,7 +27,7 @@ export default function Perfil() {
 
 async function DadosPerfil() {
   const usuario = await getUsuarioAtual();
-  const meuProfessor = usuario.papel === "aluno" ? await getMeuProfessor() : null;
+  const meuProfessor = usuario.papeis.includes("aluno") ? await getMeuProfessor(usuario.academia?.id ?? null) : null;
   return (
     <>
     <dl className="cartao mt-6 flex flex-col gap-3">
@@ -38,9 +39,15 @@ async function DadosPerfil() {
         <dt className="text-sm text-neutral-400">E-mail</dt>
         <dd className="break-all">{usuario.email}</dd>
       </div>
+      {usuario.academia && (
+        <div>
+          <dt className="text-sm text-neutral-400">Academia</dt>
+          <dd>{usuario.academia.nome}</dd>
+        </div>
+      )}
       <div>
-        <dt className="text-sm text-neutral-400">Perfil</dt>
-        <dd>{PAPEIS[usuario.papel]}</dd>
+        <dt className="text-sm text-neutral-400">{usuario.papeis.length > 1 ? "Papéis" : "Papel"}</dt>
+        <dd>{usuario.papeis.length ? usuario.papeis.map((p) => PAPEIS[p]).join(", ") : PAPEIS.aluno}</dd>
       </div>
       {meuProfessor && (
         <>
@@ -52,11 +59,15 @@ async function DadosPerfil() {
             <dt className="text-sm text-neutral-400">Turma</dt>
             <dd>
               {meuProfessor.turmaNome} · {MODALIDADES[meuProfessor.modalidade]}
+              {meuProfessor.metodoNome ? ` · método ${meuProfessor.metodoNome}` : ""}
             </dd>
           </div>
         </>
       )}
     </dl>
+    {usuario.academias.length > 1 && usuario.academia && (
+      <SeletorAcademia atual={usuario.academia.id} academias={usuario.academias} />
+    )}
     {usuario.papel !== "aluno" && (
       <Link href="/turmas" className="botao-secundario mt-6 w-full">
         Ver turmas e alunos
@@ -64,7 +75,7 @@ async function DadosPerfil() {
     )}
     {usuario.papel === "admin" && (
       <Link href="/pessoas" className="botao-secundario mt-3 w-full">
-        Cadastrar pessoas e trocar papéis
+        Cadastrar pessoas e marcar papéis
       </Link>
     )}
     </>

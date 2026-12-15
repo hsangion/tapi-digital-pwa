@@ -21,7 +21,7 @@ export default function Evolucao() {
 
 async function Resultados() {
   const usuario = await getUsuarioAtual();
-  const estado = await getEstadoJornada(usuario.id);
+  const estado = await getEstadoJornada(usuario.id, usuario.academia?.id ?? null);
   const v = estado.vitalidade?.concluidaEm ? estado.vitalidade : null;
 
   if (!v && estado.rodas.length === 0) {

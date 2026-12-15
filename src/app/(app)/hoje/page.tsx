@@ -62,7 +62,7 @@ async function Saudacao() {
  */
 async function Jornada() {
   const usuario = await getUsuarioAtual();
-  const estado = await getEstadoJornada(usuario.id);
+  const estado = await getEstadoJornada(usuario.id, usuario.academia?.id ?? null);
   const destino = !estado.boasVindasFeitas ? "/boas-vindas" : !estado.diagnosticoFeito ? "/diagnostico" : null;
 
   if (destino && usuario.papel === "aluno") redirect(destino);

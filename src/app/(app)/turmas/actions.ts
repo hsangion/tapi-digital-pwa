@@ -1,7 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { createClient } from "@/lib/supabase/server";
+import { exigirPapel } from "@/lib/auth";
 import { MODALIDADES, STATUS_MATRICULA, type Modalidade, type StatusMatricula } from "@/lib/rotulos-turma";
 
 export type EstadoFormulario = { ok: boolean; mensagem: string | null };
@@ -12,14 +12,15 @@ function modalidadeValida(valor: unknown): valor is Modalidade {
   return typeof valor === "string" && valor in MODALIDADES;
 }
 
-async function clienteDaEquipe() {
-  const supabase = await createClient();
-  const { data } = await supabase.auth.getClaims();
-  const id = data?.claims?.sub;
-  if (!id) throw new Error("Sessão expirada");
-  const { data: perfil } = await supabase.from("perfil").select("papel").eq("id", id).maybeSingle();
-  if (perfil?.papel !== "professor" && perfil?.papel !== "admin") throw new Error("Sem permissão");
-  return { supabase, id, admin: perfil.papel === "admin" };
+/** Professor ou admin na academia em uso (as regras do banco conferem de novo). */
+function clienteDaEquipe() {
+  return exigirPapel(["professor", "admin"]);
+}
+
+/** "" = turma sem método (só acompanhamento). */
+function metodoDoFormulario(valor: FormDataEntryValue | null): string | null {
+  const texto = String(valor ?? "");
+  return /^[0-9a-f-]{36}$/i.test(texto) ? texto : null;
 }
 
 /** T6 · cria uma turma. O professor cria para si; o admin escolhe o professor. */
@@ -29,9 +30,15 @@ export async function criarTurma(_: EstadoFormulario, form: FormData): Promise<E
   if (nome.length < 2 || nome.length > 80) return { ok: false, mensagem: "Dê um nome de 2 a 80 letras à turma." };
   if (!modalidadeValida(modalidade)) return { ok: false, mensagem: "Escolha a modalidade da turma." };
 
-  const { supabase, id, admin } = await clienteDaEquipe();
+  const { supabase, id, admin, academiaId } = await clienteDaEquipe();
   const professorId = admin ? String(form.get("professor_id") || id) : id;
-  const { error } = await supabase.from("turma").insert({ nome, modalidade, professor_id: professorId });
+  const { error } = await supabase.from("turma").insert({
+    nome,
+    modalidade,
+    professor_id: professorId,
+    academia_id: academiaId,
+    metodo_id: metodoDoFormulario(form.get("metodo_id")),
+  });
   if (error) return { ok: false, mensagem: ERRO_GENERICO };
   refresh();
   return { ok: true, mensagem: `Turma "${nome}" criada.` };
@@ -55,7 +62,8 @@ export async function matricularAluno(_: EstadoFormulario, form: FormData): Prom
     if (error.code === "P0002") {
       return {
         ok: false,
-        mensagem: "Ainda não há conta com este e-mail. Peça a um administrador para cadastrar o aluno e tente de novo.",
+        mensagem:
+          "Não há conta com este e-mail nesta academia. Peça a um administrador para cadastrar o aluno e tente de novo.",
       };
     }
     if (error.code === "23505") return { ok: false, mensagem: "Este aluno já está nesta turma." };
@@ -106,15 +114,18 @@ export async function liberarTreino(questionarioId: number): Promise<{ ok: boole
   return { ok: true };
 }
 
-/** Arquiva ou reativa a turma; o admin também troca o professor responsável. */
+/** Arquiva ou reativa a turma e troca o método; o admin também troca o professor responsável. */
 export async function alterarTurma(entrada: {
   turmaId: string;
   ativa?: boolean;
   professorId?: string;
+  /** null = sem método. */
+  metodoId?: string | null;
 }): Promise<{ ok: boolean; erro?: string }> {
   const { supabase, admin } = await clienteDaEquipe();
-  const mudancas: { ativa?: boolean; professor_id?: string } = {};
+  const mudancas: { ativa?: boolean; professor_id?: string; metodo_id?: string | null } = {};
   if (typeof entrada.ativa === "boolean") mudancas.ativa = entrada.ativa;
+  if (entrada.metodoId !== undefined) mudancas.metodo_id = metodoDoFormulario(entrada.metodoId);
   if (entrada.professorId) {
     if (!admin) return { ok: false, erro: "Só o admin troca o professor da turma." };
     mudancas.professor_id = entrada.professorId;

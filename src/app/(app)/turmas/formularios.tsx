@@ -30,13 +30,53 @@ function SeletorModalidade({ nome = "modalidade", padrao }: { nome?: string; pad
   );
 }
 
+type OpcaoMetodo = { id: string; nome: string };
+
+/** Método da turma: um dos liberados para a academia, ou nenhum (turma só de acompanhamento). */
+function SeletorMetodo({
+  metodos,
+  valor,
+  padrao,
+  onChange,
+  disabled,
+}: {
+  metodos: OpcaoMetodo[];
+  valor?: string;
+  padrao?: string;
+  onChange?: (id: string) => void;
+  disabled?: boolean;
+}) {
+  return (
+    <label className="flex flex-col gap-2">
+      <span className="text-sm font-semibold">Método</span>
+      <select
+        name="metodo_id"
+        className="campo"
+        value={valor}
+        defaultValue={padrao}
+        disabled={disabled}
+        onChange={onChange ? (e) => onChange(e.target.value) : undefined}
+      >
+        {metodos.map((m) => (
+          <option key={m.id} value={m.id}>
+            {m.nome}
+          </option>
+        ))}
+        <option value="">Nenhum (só acompanhamento)</option>
+      </select>
+    </label>
+  );
+}
+
 /** Cria turma. professores != null: o usuário é admin e escolhe o professor. */
 export function FormularioNovaTurma({
   professores,
   usuarioId,
+  metodos,
 }: {
   professores: { id: string; nome: string }[] | null;
   usuarioId: string;
+  metodos: OpcaoMetodo[];
 }) {
   const [estado, enviar, enviando] = useActionState(criarTurma, INICIAL);
   return (
@@ -46,6 +86,7 @@ export function FormularioNovaTurma({
         <input name="nome" className="campo" required minLength={2} maxLength={80} placeholder="Ex.: Piloto 2027 · manhã" />
       </label>
       <SeletorModalidade padrao="virtual" />
+      <SeletorMetodo metodos={metodos} padrao={metodos[0]?.id ?? ""} />
       {professores && (
         <label className="flex flex-col gap-2">
           <span className="text-sm font-semibold">Professor responsável</span>
@@ -85,7 +126,8 @@ export function FormularioMatricula({ turmaId, modalidadeTurma }: { turmaId: str
       </label>
       <SeletorModalidade padrao={modalidadeTurma} />
       <p className="text-sm text-neutral-400">
-        O aluno precisa já ter conta no app. Se ele estava em outra turma sua, passa para esta.
+        O aluno precisa já ter conta no app. Se ele estava em outra turma sua, passa para esta. Para matricular um
+        professor como aluno, peça a um admin.
       </p>
       <Mensagem estado={estado} />
       <button type="submit" className="botao-primario" disabled={enviando}>
@@ -188,28 +230,34 @@ export function BotaoLiberarTreino({ questionarioId }: { questionarioId: number 
   );
 }
 
-/** Professor responsável (só admin escolhe) e arquivar ou reativar a turma. */
+/** Método, professor responsável (só admin escolhe) e arquivar ou reativar a turma. */
 export function AjustesTurma({
   turmaId,
   ativa,
   professorId,
   professores,
+  metodoId,
+  metodos,
 }: {
   turmaId: string;
   ativa: boolean;
   professorId: string;
   professores: { id: string; nome: string }[] | null;
+  metodoId: string | null;
+  metodos: OpcaoMetodo[];
 }) {
   const [salvando, iniciar] = useTransition();
   const [erro, setErro] = useState<string | null>(null);
   const [professor, setProfessor] = useState(professorId);
+  const [metodo, setMetodo] = useState(metodoId ?? "");
 
-  function salvar(mudanca: { ativa?: boolean; professorId?: string }) {
+  function salvar(mudanca: { ativa?: boolean; professorId?: string; metodoId?: string | null }) {
     setErro(null);
     iniciar(async () => {
       const r = await alterarTurma({ turmaId, ...mudanca });
       if (!r.ok) {
         setProfessor(professorId);
+        setMetodo(metodoId ?? "");
         setErro(r.erro ?? "Não foi possível salvar.");
       }
     });
@@ -217,6 +265,15 @@ export function AjustesTurma({
 
   return (
     <div className="cartao mt-3 flex flex-col gap-4">
+      <SeletorMetodo
+        metodos={metodos}
+        valor={metodo}
+        disabled={salvando}
+        onChange={(id) => {
+          setMetodo(id);
+          salvar({ metodoId: id || null });
+        }}
+      />
       {professores && (
         <label className="flex flex-col gap-2">
           <span className="text-sm font-semibold">Professor responsável</span>

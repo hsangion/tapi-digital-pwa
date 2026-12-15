@@ -53,6 +53,23 @@ responsável e qualquer professor arquiva ou reativa a própria turma.
 Cadastrar exige a variável `SUPABASE_SECRET_KEY` na Vercel (passo único, veja
 `.env.example`). Trocar papéis funciona sem ela.
 
+## Incremento 4 · Jornada: Diário, check-ins e práticas
+
+- **Hoje (A4):** semana da jornada e etapa do método ("Semana 3 de 13 · Direção"),
+  com os cartões do dia (treino em breve, Diário, check-in rápido, prática
+  sugerida e check-in semanal), cada um feito ou pendente.
+- **Diário (A6):** as perguntas do método em sequência e um campo livre; um por
+  dia, editável até a meia-noite da academia; histórico por data e dias seguidos.
+- **Check-in rápido (A7):** corpo, mente e emoções de 1 a 5 e o ajuste do momento.
+- **Check-in semanal (A10):** o aluno envia; o professor responde na tela Turmas.
+- **Práticas (A8):** biblioteca por pilar, liberada conforme a semana, com
+  "feita hoje" e reflexão curta.
+- **Tela Método:** etapas, perguntas e práticas editáveis pelo celular. Editam o
+  admin da academia autora (MS, para o T.A.P.I.) e quem ele convidar.
+- Tudo entra na linha do tempo (`evento`), sem copiar o texto do Diário.
+- Migração: `supabase/migrations/0005_jornada_diario_checkins.sql`.
+  Testes: `supabase/testes/0005_jornada.sql`.
+
 ## Como rodar
 
 1. Instale o Node.js 20 ou mais novo e rode `npm install`.
